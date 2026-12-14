@@ -68,3 +68,13 @@ class PageTests(unittest.TestCase):
         }""")
         self.assertTrue(any(status == 'loaded' for _, status in faces), faces)
         self.assertFalse([family for family, status in faces if status == 'error'])
+
+    def test_theme_persistence(self):
+        for theme in ('dark', 'light'):
+            button = self.page.locator(f'button[class*="_type_{theme}"]')
+            button.click()
+            expect(button).to_be_disabled()
+            self.page.reload()
+            expect(button).to_be_disabled()
+            self.assertEqual(self.page.locator('button:disabled').count(), 1)
+            self.assertEqual(self.page.evaluate("document.querySelector('html').classList.contains('theme-dark')"), theme == 'dark')
