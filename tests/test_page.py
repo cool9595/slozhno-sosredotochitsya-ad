@@ -78,3 +78,11 @@ class PageTests(unittest.TestCase):
             expect(button).to_be_disabled()
             self.assertEqual(self.page.locator('button:disabled').count(), 1)
             self.assertEqual(self.page.evaluate("document.querySelector('html').classList.contains('theme-dark')"), theme == 'dark')
+
+    def test_auto_follows_system(self):
+        self.page.locator('button[class*="_type_light"]').click()
+        self.page.locator('button[class*="_type_auto"]').click()
+        self.page.emulate_media(color_scheme='dark')
+        color = self.page.locator('body').evaluate('el => getComputedStyle(el).color')
+        self.page.emulate_media(color_scheme='light')
+        self.page.wait_for_function('old => getComputedStyle(document.body).color !== old', arg=color, timeout=3000)
