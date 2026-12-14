@@ -86,3 +86,12 @@ class PageTests(unittest.TestCase):
         color = self.page.locator('body').evaluate('el => getComputedStyle(el).color')
         self.page.emulate_media(color_scheme='light')
         self.page.wait_for_function('old => getComputedStyle(document.body).color !== old', arg=color, timeout=3000)
+
+    def test_skip_to_content(self):
+        self.page.keyboard.press('Tab')
+        link = self.page.locator('a[href="#main-content"]')
+        self.assertEqual(link.count(), 1)
+        expect(link).to_be_focused()
+        expect(link).to_be_in_viewport()
+        self.page.keyboard.press('Enter')
+        expect(self.page.locator('main')).to_be_focused()
